@@ -4,10 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Novus Futura — La innovación es historia acelerada</title>
-<meta name="description" content="La innovación es historia acelerada">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="La tecnología del presente, leída a través de la historia. Un artículo cada semana en tu correo.">
+<link rel="canonical" href="https://novusfutura.com/">
+
+<!-- Open Graph (vista previa al compartir el enlace) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Novus Futura">
+<meta property="og:title" content="Novus Futura — La innovación es historia acelerada">
+<meta property="og:description" content="La tecnología del presente, leída a través de la historia. Un artículo cada semana en tu correo.">
+<meta property="og:url" content="https://novusfutura.com/">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary">
+<!-- PENDIENTE: imagen para compartir. Crear og-image.png (1200×630 px) en la raíz del repositorio,
+     activar estas tres líneas y cambiar twitter:card a "summary_large_image":
+<meta property="og:image" content="https://novusfutura.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+-->
+
+<!-- Fuentes alojadas en el propio sitio (sin conexión con Google) -->
+<link rel="preload" href="fonts/fraunces-opsz-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,7 +33,7 @@
   <div class="container header-inner">
     <a href="#" class="logo">Novus Futura</a>
     <nav class="main-nav">
-      <a href="#destacados">Destacados</a>
+      <!-- Cuando haya artículos destacados, añadir aquí: <a href="#destacados">Destacados</a> -->
       <a href="#articulos">Artículos</a>
       <a href="#sobre-mi">Sobre mí</a>
       <a href="#contacto">Contacto</a>
@@ -37,11 +54,12 @@
     </div>
   </section>
 
-  <section id="destacados" class="destacados">
+  <!-- Se muestra solo cuando haya artículos marcados como destacados (ver script.js) -->
+  <section id="destacados" class="destacados" hidden>
     <div class="container">
       <div class="section-heading">
         <h2>Destacados</h2>
-        <p class="section-sub">Los tres artículos por los que empezar.</p>
+        <p class="section-sub">Los artículos por los que empezar.</p>
       </div>
       <div id="grid-destacados" class="grid-articulos"></div>
     </div>
@@ -50,24 +68,33 @@
   <section id="articulos" class="articulos">
     <div class="container">
       <div class="section-heading">
-        <h2>Todos los artículos</h2>
-        <p class="section-sub">Publicados en Substack. Busca o filtra por tipo.</p>
+        <h2>Artículos</h2>
+        <p class="section-sub">Un artículo cada semana, publicado en Substack.</p>
       </div>
 
-      <div class="controles">
-        <div class="buscador">
-          <label for="buscar" class="visually-hidden">Buscar artículos</label>
-          <input type="search" id="buscar" name="buscar" placeholder="Buscar por título, tema o etiqueta…" autocomplete="off">
-        </div>
-        <div class="filtros" role="group" aria-label="Filtrar por tipo de artículo">
-          <button type="button" class="filtro-btn is-active" data-filtro="todos">Todos</button>
-          <button type="button" class="filtro-btn" data-filtro="deep-dive">Deep Dives</button>
-          <button type="button" class="filtro-btn" data-filtro="perspectiva">Perspectivas</button>
-        </div>
+      <!-- Estado actual: aún no hay artículos -->
+      <div id="proximamente" class="proximamente">
+        <p class="proximamente-titulo">Primer artículo próximamente.</p>
+        <p class="proximamente-sub">Suscríbete y lo recibirás en tu correo.</p>
       </div>
 
-      <div id="grid-articulos" class="grid-articulos"></div>
-      <p id="sin-resultados" class="sin-resultados" hidden>No hay artículos que coincidan con tu búsqueda.</p>
+      <!-- Se activa automáticamente cuando se añaden artículos en script.js -->
+      <div id="bloque-articulos" hidden>
+        <div class="controles">
+          <div class="buscador">
+            <label for="buscar" class="visually-hidden">Buscar artículos</label>
+            <input type="search" id="buscar" name="buscar" placeholder="Buscar por título, tema o etiqueta…" autocomplete="off">
+          </div>
+          <div class="filtros" role="group" aria-label="Filtrar por tipo de artículo">
+            <button type="button" class="filtro-btn is-active" data-filtro="todos">Todos</button>
+            <button type="button" class="filtro-btn" data-filtro="deep-dive">Deep Dives</button>
+            <button type="button" class="filtro-btn" data-filtro="perspectiva">Perspectivas</button>
+          </div>
+        </div>
+
+        <div id="grid-articulos" class="grid-articulos"></div>
+        <p id="sin-resultados" class="sin-resultados" hidden>No hay artículos que coincidan con tu búsqueda.</p>
+      </div>
     </div>
   </section>
 
@@ -77,10 +104,6 @@
         <h2>Sobre mí</h2>
         <p>Soy Pablo Hernández, doctor en Historia del Periodismo. Trabajo en localización de software, donde las ideas viajan entre idiomas y culturas. Escribo sobre tecnología con perspectiva histórica porque entender de dónde venimos es la mejor forma de anticipar hacia dónde vamos.</p>
       </div>
-      <div class="sobre-mi-proyectos">
-        <h3>Proyectos</h3>
-        <ul id="lista-proyectos" class="lista-proyectos"></ul>
-      </div>
     </div>
   </section>
 
@@ -88,6 +111,7 @@
     <div class="container">
       <h2>Contacto</h2>
       <p class="contacto-intro">¿Alguna idea, corrección o simplemente quieres saludar? Escríbeme.</p>
+      <!-- PENDIENTE: sustituir "tu-id" por el identificador real del formulario creado en Formspree -->
       <form class="form-contacto" action="https://formspree.io/f/tu-id" method="POST">
         <div class="campo">
           <label for="email">Correo electrónico</label>
@@ -97,6 +121,7 @@
           <label for="mensaje">Mensaje</label>
           <textarea name="mensaje" id="mensaje" rows="5" required></textarea>
         </div>
+        <p class="aviso-form">Tus datos se usan solo para responderte, según la <a href="datenschutz.html">política de privacidad</a>. El envío lo gestiona Formspree.</p>
         <button type="submit" class="boton-enviar">Enviar mensaje</button>
       </form>
     </div>
@@ -106,7 +131,11 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>Novus Futura — <span id="anio"></span></p>
+    <p>© <span id="anio"></span> Pablo Hernández · Novus Futura</p>
+    <nav class="footer-nav" aria-label="Información legal">
+      <a href="impressum.html">Aviso legal (Impressum)</a>
+      <a href="datenschutz.html">Política de privacidad</a>
+    </nav>
   </div>
 </footer>
 

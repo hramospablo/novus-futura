@@ -5,87 +5,35 @@
 // Año dinámico en el footer
 document.getElementById('anio').textContent = new Date().getFullYear();
 
-// ---------- Proyectos (placeholder) ----------
-
-const proyectos = [
-  { nombre: 'Proyecto A', url: '#' },
-  { nombre: 'Proyecto B', url: '#' }
-];
-
-const listaProyectos = document.getElementById('lista-proyectos');
-listaProyectos.innerHTML = proyectos
-  .map(p => `<li><a href="${p.url}">${p.nombre}</a></li>`)
-  .join('');
-
-// ---------- Artículos (placeholder de ejemplo — sustituir por contenido real) ----------
-
-const SUBSTACK_BASE = 'https://novusfutura.substack.com/p/';
-
-const articulos = [
-  {
-    titulo: 'Por qué la imprenta tardó 50 años en cambiar el mundo',
-    tipo: 'deep-dive',
-    tags: ['historia', 'tecnología', 'difusión'],
-    fecha: '2026-04-12',
-    resumen: 'Toda tecnología transformadora atraviesa una larga fase de latencia antes de escalar. Qué nos dice la imprenta sobre la IA de hoy.',
-    url: SUBSTACK_BASE + 'por-que-la-imprenta-tardo-50-anos',
-    destacado: true
-  },
-  {
-    titulo: 'La curva de adopción que nadie ve venir',
-    tipo: 'perspectiva',
-    tags: ['innovación', 'adopción'],
-    fecha: '2026-05-03',
-    resumen: 'Una reflexión breve sobre por qué subestimamos sistemáticamente la velocidad del cambio tecnológico.',
-    url: SUBSTACK_BASE + 'la-curva-de-adopcion-que-nadie-ve-venir',
-    destacado: false
-  },
-  {
-    titulo: 'Redes eléctricas y redes neuronales: la misma historia',
-    tipo: 'deep-dive',
-    tags: ['energía', 'infraestructura', 'IA'],
-    fecha: '2026-05-20',
-    resumen: 'La electrificación del siglo XX y la actual carrera por infraestructura de cómputo comparten un mismo patrón estructural.',
-    url: SUBSTACK_BASE + 'redes-electricas-y-redes-neuronales',
-    destacado: true
-  },
-  {
-    titulo: 'Lo que la crisis del Y2K nos enseñó sobre el pánico tecnológico',
-    tipo: 'perspectiva',
-    tags: ['historia', 'riesgo'],
-    fecha: '2026-06-01',
-    resumen: 'Una mirada corta a cómo se gestionan colectivamente los miedos ante lo desconocido.',
-    url: SUBSTACK_BASE + 'la-crisis-del-y2k-y-el-panico-tecnologico',
-    destacado: false
-  },
-  {
-    titulo: 'El ferrocarril como primera red global de datos',
-    tipo: 'deep-dive',
-    tags: ['historia', 'infraestructura'],
-    fecha: '2026-06-15',
-    resumen: 'Antes de internet, el tren sincronizó relojes, mercados y noticias a una velocidad nunca vista.',
-    url: SUBSTACK_BASE + 'el-ferrocarril-como-primera-red-global-de-datos',
-    destacado: true
-  },
-  {
-    titulo: 'Tres señales de que una tecnología está madurando',
-    tipo: 'perspectiva',
-    tags: ['innovación'],
-    fecha: '2026-06-28',
-    resumen: 'Patrones breves y observables que anticipan el paso de la novedad a la infraestructura.',
-    url: SUBSTACK_BASE + 'tres-senales-de-que-una-tecnologia-esta-madurando',
-    destacado: false
-  }
-];
-
-// Nota: los "url" de arriba son placeholders con el patrón real de Substack
-// (dominio/p/slug). Sustituir cada uno por el enlace real al publicar.
-// "destacado: true" marca los 3 artículos curados a mano para la sección
-// "Destacados" — actualízalo según cuáles quieras destacar en cada momento.
+// ---------- Artículos ----------
 //
-// Cuando el catálogo crezca, sustituir este array hardcodeado por una
-// fuente de datos externa (ideal: leer el feed RSS de Substack).
+// Mientras este array esté vacío, la web muestra "Primer artículo próximamente".
+// Al añadir artículos, se activan automáticamente el buscador, los filtros
+// y (si hay alguno con destacado: true) la sección "Destacados".
+//
+// Formato de cada artículo:
+// {
+//   titulo: 'Título del artículo',
+//   tipo: 'deep-dive',            // 'deep-dive' | 'perspectiva'
+//   tags: ['historia', 'tecnología'],
+//   fecha: '2027-01-12',          // AAAA-MM-DD
+//   resumen: 'Resumen en una o dos frases.',
+//   url: 'https://novusfutura.substack.com/p/slug-del-articulo',
+//   destacado: false              // true para mostrarlo en "Destacados"
+// }
+//
+// PENDIENTE: cuando el catálogo crezca, sustituir este array por la lectura del
+// feed RSS de Substack. Al insertar contenido externo con innerHTML hay que
+// tratarlo antes (escapar HTML o construir los nodos con textContent) para
+// evitar inyección de código.
 
+const articulos = [];
+
+const hayArticulos = articulos.length > 0;
+
+const proximamente = document.getElementById('proximamente');
+const bloqueArticulos = document.getElementById('bloque-articulos');
+const seccionDestacados = document.getElementById('destacados');
 const grid = document.getElementById('grid-articulos');
 const gridDestacados = document.getElementById('grid-destacados');
 const sinResultados = document.getElementById('sin-resultados');
@@ -123,6 +71,7 @@ function tarjetaHTML(a) {
 
 function renderDestacados() {
   const destacados = articulos.filter(a => a.destacado);
+  seccionDestacados.hidden = destacados.length === 0;
   gridDestacados.innerHTML = destacados.map(tarjetaHTML).join('');
 }
 
@@ -152,16 +101,21 @@ function renderArticulos() {
   grid.innerHTML = filtrados.map(tarjetaHTML).join('');
 }
 
-inputBuscar.addEventListener('input', renderArticulos);
+if (hayArticulos) {
+  proximamente.hidden = true;
+  bloqueArticulos.hidden = false;
 
-botonesFiltro.forEach(btn => {
-  btn.addEventListener('click', () => {
-    botonesFiltro.forEach(b => b.classList.remove('is-active'));
-    btn.classList.add('is-active');
-    filtroActivo = btn.dataset.filtro;
-    renderArticulos();
+  inputBuscar.addEventListener('input', renderArticulos);
+
+  botonesFiltro.forEach(btn => {
+    btn.addEventListener('click', () => {
+      botonesFiltro.forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      filtroActivo = btn.dataset.filtro;
+      renderArticulos();
+    });
   });
-});
 
-renderDestacados();
-renderArticulos();
+  renderDestacados();
+  renderArticulos();
+}
